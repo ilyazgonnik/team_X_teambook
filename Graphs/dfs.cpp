@@ -1,7 +1,7 @@
 void dfs(int u){
     vis[u]=true;
     time_in[u]=timer++;
-    for(auto v: adj[u]){
+    for(auto v: g[u]){
         if(!vis[v]){
             dfs(v);
         }
