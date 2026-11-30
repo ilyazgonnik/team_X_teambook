@@ -6,12 +6,8 @@ vector<int> shifts(vector<int> &a, vector<int> &b){
         s[i+k]=b[i];
         s[i+2*k]=b[i];
     }
-    vector<int> z=z_function(s);
-    vector<int> ans(0);
-    for(int j=0;j<k;j++){
-        if(z[k+j]>=k){
-            ans.push_back(j);
-        }
-    }
+    auto z=z_function(s);
+    vector<int> ans;
+    for(int j=0;j<k;j++) if(z[k+j]>=k) ans.push_back(j);
     return ans;
 }//string a to string b in + direction (a+shift=b) 
