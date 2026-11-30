@@ -1,4 +1,3 @@
-#define all(x) (x).begin(),(x).end()
 using pt = pair<int, int>;
 #define x first
 #define y second
