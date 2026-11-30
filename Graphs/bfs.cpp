@@ -1,10 +1,7 @@
 pair<vector<int>, vector<int>> bfs(int start, vector<vector<int>> &g){
     int n=g.size();
-    vector<int> dist(n);
+    vector<int> dist(n, inf);
     vector<int> p(n);
-    for(int i=0;i<n;i++){
-        dist[i]=inf;
-    }
     queue <int> q;
     dist[start]=0;
     p[start]=-1;
