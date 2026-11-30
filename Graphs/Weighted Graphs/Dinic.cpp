@@ -35,6 +35,7 @@ int DINIC(vector<vector<pair<int,int>>>& g, int s, int t) {
     return r;
 }
 //V^2E/10;
+//E\sqrt{V} -- on bipartite graphs
 /* HOW TO GET THE FLOW AFTER DINIC:
 1.add global variable (before DINIC): vector<vector<int>> dinic_flow;
 2.add before "return r;" (and after while(true){}):
