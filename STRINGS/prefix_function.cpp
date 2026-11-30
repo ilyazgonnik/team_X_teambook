@@ -1,5 +1,5 @@
 vector<int> prefix_function(string s) {
-    int n = (int)s.length();
+    int n = s.size();
     vector<int> pi(n);
     for (int i = 1; i < n; ++i) {
         int j = pi[i - 1];
