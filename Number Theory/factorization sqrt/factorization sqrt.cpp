@@ -1,21 +1,10 @@
-vector<pair<int, int> > factorization(int n){
-    int m=n;
-    vector<pair<int,int> > ans(0);
-    int last=-1;
-    for(int i=0;i<pr.size() && m!=1 && pr[i]*pr[i]<=m;i++){
-        while(m%pr[i]==0){
-            if(last==pr[i]){
-                ans[ans.size()-1].second++;
-            }
-            else{
-                ans.push_back({pr[i], 1});
-                last=pr[i];
-            }
-            m/=pr[i];
-        }
+vector<pair<int,int>> factorization(int n){
+    vector<pair<int,int>> ans;
+    for(auto p : pr){
+        if(p*p > n) break;
+        if(n%p == 0) ans.push_back({p,0});
+        while(n%p == 0) n /= p, ++ans.back().second;
     }
-    if(m!=1){
-        ans.push_back({m, 1});
-    }
+    if(n > 1) ans.push_back({n,1});
     return ans;
-}//{prime, deg}
+}
