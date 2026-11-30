@@ -1,8 +1,6 @@
-#define all(x) (x).begin(),(x).end()
 using pt = pair<int, int>;
 #define x first
 #define y second
-
 
 pt operator-(pt a, pt b) { return {a.x - b.x, a.y - b.y}; }
 int operator*(pt p, pt q) {return p.x * q.y - p.y * q.x; }
