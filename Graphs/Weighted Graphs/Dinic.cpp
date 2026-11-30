@@ -34,3 +34,13 @@ int DINIC(vector<vector<pair<int,int>>>& g, int s, int t) {
     }
     return r;
 }
+/* HOW TO GET THE FLOW AFTER DINIC:
+1.add global variable (before DINIC): vector<vector<int>> dinic_flow;
+2.add before "return r;" (and after while(true){}):
+dinic_flow.assign(n, {});
+int k = 0;
+for (int u = 0; u < n; ++u) {
+    dinic_flow[u].resize(g[u].size());
+    for (int i = 0; i < (int)g[u].size(); ++i, ++k)
+        dinic_flow[u][i] = cp[2*k + 1];  
+} */
