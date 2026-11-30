@@ -8,12 +8,8 @@ int D_area(pt a, pt b, pt c){
 } 
 
 bool on_line(pt a, pt b, pt c){
-    if(D_area(a, b, c)==0){
-        return true;
-    }
-    else{
-        return false;
-    }
+    if(D_area(a, b, c)==0)	return true;
+    return false;
 }
 
 bool clockwise (pt a, pt b, pt c){
