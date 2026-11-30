@@ -15,18 +15,17 @@ void linear_sieve(){
 }
 
 vector<pair<int, int> > factorization(int n){
-    vector<pair<int, int> > ans(0);
+    vector<pair<int, int> > ans;
     int last=-1;
-    int nn=n;
-    while(nn!=1){
-        if(last!=lp[nn]){
-            ans.push_back({lp[nn], 1});
-            last=lp[nn];
+    while(n!=1){
+        if(last!=lp[n]){
+            ans.push_back({lp[n], 1});
+            last=lp[n];
         }
         else{
             ans[ans.size()-1].second++;
         }
-        nn/=lp[nn];
+        n/=lp[n];
     }
     return ans;
 }
