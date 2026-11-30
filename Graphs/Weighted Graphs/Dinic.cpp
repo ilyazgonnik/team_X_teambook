@@ -1,13 +1,13 @@
-int DINIC(vector<vector<pair<int,int>>>& adj, int s, int t) {
+int DINIC(vector<vector<pair<int,int>>>& g, int s, int t) {
     if (s == t) return -1;
-    int n = adj.size(), r = 0;
+    int n = g.size(), r = 0;
     vector<int> to, cp, nx, hd(n, -1), l(n), it;
     auto ae = [&](int u, int v, int c) {
         to.push_back(v); cp.push_back(c); nx.push_back(hd[u]); hd[u] = to.size() - 1;
         to.push_back(u); cp.push_back(0); nx.push_back(hd[v]); hd[v] = to.size() - 1;
     };
     for (int u = 0; u < n; ++u)
-        for (auto [v, c] : adj[u]) ae(u, v, c);
+        for (auto [v, c] : g[u]) ae(u, v, c);
     vector<int> q(n);
     auto dfs = [&](auto& self, int u, int f) -> int {
         if (u == t) return f;
@@ -20,7 +20,7 @@ int DINIC(vector<vector<pair<int,int>>>& adj, int s, int t) {
     };
  
     while (true) {
-        fill(l.begin(), l.end(), -1); l[s] = 0;
+        fill(all(l), -1); l[s] = 0;
         int qh = 0, qt = 0; q[qt++] = s;
         while (qh < qt) {
             int u = q[qh++];
