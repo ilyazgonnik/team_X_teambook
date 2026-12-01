@@ -3,8 +3,10 @@ int DINIC(vector<vector<pair<int,int>>>& g, int s, int t) {
     int n = g.size(), r = 0;
     vector<int> to, cp, nx, hd(n, -1), l(n), it;
     auto ae = [&](int u, int v, int c) {
-        to.push_back(v); cp.push_back(c); nx.push_back(hd[u]); hd[u] = to.size() - 1;
-        to.push_back(u); cp.push_back(0); nx.push_back(hd[v]); hd[v] = to.size() - 1;
+        to.push_back(v); cp.push_back(c);
+        nx.push_back(hd[u]); hd[u] = to.size() - 1;
+        to.push_back(u); cp.push_back(0);
+        nx.push_back(hd[v]); hd[v] = to.size() - 1;
     };
     for (int u = 0; u < n; ++u)
         for (auto [v, c] : g[u]) ae(u, v, c);
