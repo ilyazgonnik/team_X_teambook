@@ -49,3 +49,11 @@ template<class Tr> struct SegTree {
     S res(int l, int r) { return res(1, 0, n, l, r); }
     S res(int i) { return res(i, i+1); }
 };
+
+/*
+Adapt only "Tr" to your task.
+necessary: (op, e)-monoid, 
+(composition, id)-monoid that acts (with mapping) on first monoid
+t - data, lz - lazy. Path from 1 to i correctly calculate ans[i] (lz+...+lz+t)
+
+*/
