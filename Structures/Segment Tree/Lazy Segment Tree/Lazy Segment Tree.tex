@@ -1,0 +1,18 @@
+\begin{table}[h]\centering\small
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+Task & $S$ & $F$ & \texttt{op}$(a,b)$ & \texttt{e} & \texttt{mapping}$(f,x)$ & \texttt{composition}$(f,g)$ \\
+\midrule
+add + sum    & $\{s,\ell\}$ & $\mathbb{Z}$       & $\{a_s{+}b_s,\ a_\ell{+}b_\ell\}$ & $\{0,0\}$ & $\{x_s{+}f\!\cdot\!x_\ell,\ x_\ell\}$ & $f{+}g$ \\
+add + min    & $\mathbb{Z}$ & $\mathbb{Z}$       & $\min(a,b)$                       & $+\infty$ & $x{+}f$                              & $f{+}g$ \\
+add + max    & $\mathbb{Z}$ & $\mathbb{Z}$       & $\max(a,b)$                       & $-\infty$ & $x{+}f$                              & $f{+}g$ \\
+assign + sum & $\{s,\ell\}$ & $\mathbb{Z}$       & $\{a_s{+}b_s,\ a_\ell{+}b_\ell\}$ & $\{0,0\}$ & $\{f\!\cdot\!x_\ell,\ x_\ell\}$      & $f$ \\
+assign + min & $\mathbb{Z}$ & $\mathbb{Z}$       & $\min(a,b)$                       & $+\infty$ & $f$                                  & $f$ \\
+mul + sum    & $\{s,\ell\}$ & $\mathbb{Z}$       & $\{a_s{+}b_s,\ a_\ell{+}b_\ell\}$ & $\{0,0\}$ & $\{x_s\!\cdot\!f,\ x_\ell\}$         & $f{\cdot}g$ \\
+affine + sum & $\{s,\ell\}$ & $\{a,m\}$          & $\{a_s{+}b_s,\ a_\ell{+}b_\ell\}$ & $\{0,0\}$ & $\{x_s{\cdot}f_m{+}f_a{\cdot}x_\ell,\ x_\ell\}$ & $\{f_a{+}f_m{\cdot}g_a,\ f_m{\cdot}g_m\}$ \\
+xor + xor    & $\mathbb{Z}_2^{64}$ & $\mathbb{Z}_2^{64}$ & $a\oplus b$              & $0$       & $x\oplus f$                          & $f\oplus g$ \\
+\bottomrule
+\end{tabular}
+\caption{Parameters of \texttt{Tr} for typical lazy segment tree tasks. \texttt{id}: $0$ (add/xor), $1$ (mul), $\{0,1\}$ (affine); for assign — dummy (the \texttt{has} flag handles it).}
+\label{tab:lazy-tr}
+\end{table}
