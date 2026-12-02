@@ -55,5 +55,6 @@ Adapt only "Tr" to your task.
 necessary: (op, e)-monoid, 
 (composition, id)-monoid that acts (with mapping) on first monoid
 t - data, lz - lazy. Path from 1 to i correctly calculate ans[i] (lz+...+lz+t)
-
+before using lz -- check has[i]
+dont use lz[i] in calculation t[i]
 */
