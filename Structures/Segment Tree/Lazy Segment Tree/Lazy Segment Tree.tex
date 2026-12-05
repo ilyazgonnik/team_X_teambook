@@ -1,22 +1,29 @@
 \begin{table}[htbp]\centering
-
 \resizebox{\columnwidth}{!}{%
 \footnotesize
-\setlength{\tabcolsep}{3pt}%
-\begin{tabular}{@{}lllllll@{}}
+\setlength{\tabcolsep}{4pt}%
+\begin{tabular}{@{}lllll@{}}
 \toprule
-Task & $S$ & $F$ & \texttt{op} & \texttt{e} & \texttt{map}$(f,x)$ & \texttt{cmp}$(f,g)$ \\
+Task & \texttt{op}$(a,b)$ & \texttt{e} & \texttt{map}$(f,x)$ & \texttt{cmp}$(f,g)$ \\
 \midrule
-add + sum    & $\{s,\ell\}$ & $\mathbb{Z}$ & $\{a_s{+}b_s,\ a_\ell{+}b_\ell\}$ & $\{0,0\}$ & $\{x_s{+}f\!\cdot\!x_\ell,\ x_\ell\}$ & $f{+}g$ \\
-add + min    & $\mathbb{Z}$ & $\mathbb{Z}$ & $\min(a,b)$                       & $+\infty$ & $x{+}f$                              & $f{+}g$ \\
-add + max    & $\mathbb{Z}$ & $\mathbb{Z}$ & $\max(a,b)$                       & $-\infty$ & $x{+}f$                              & $f{+}g$ \\
-assign + sum & $\{s,\ell\}$ & $\mathbb{Z}$ & $\{a_s{+}b_s,\ a_\ell{+}b_\ell\}$ & $\{0,0\}$ & $\{f\!\cdot\!x_\ell,\ x_\ell\}$      & $f$ \\
-assign + min & $\mathbb{Z}$ & $\mathbb{Z}$ & $\min(a,b)$                       & $+\infty$ & $f$                                  & $f$ \\
-mul + sum    & $\{s,\ell\}$ & $\mathbb{Z}$ & $\{a_s{+}b_s,\ a_\ell{+}b_\ell\}$ & $\{0,0\}$ & $\{x_s\!\cdot\!f,\ x_\ell\}$         & $f{\cdot}g$ \\
-affine + sum & $\{s,\ell\}$ & $\{a,m\}$    & $\{a_s{+}b_s,\ a_\ell{+}b_\ell\}$ & $\{0,0\}$ & $\{x_s{\cdot}f_m{+}f_a{\cdot}x_\ell,\ x_\ell\}$ & $\{f_a{+}f_m{\cdot}g_a,\ f_m{\cdot}g_m\}$ \\
-xor + xor    & $\mathbb{Z}_{2}$ & $\mathbb{Z}_{2}$ & $a\oplus b$                & $0$       & $x\oplus f$                          & $f\oplus g$ \\
+add + sum    & $\{a_s{+}b_s,\ a_\ell{+}b_\ell\}$ & $\{0,0\}$ & $\{x_s{+}f\!\cdot\!x_\ell,\ x_\ell\}$ & $f{+}g$ \\
+add + min    & $\min(a,b)$                       & $+\infty$ & $x{+}f$                              & $f{+}g$ \\
+add + max    & $\max(a,b)$                       & $-\infty$ & $x{+}f$                              & $f{+}g$ \\
+assign + sum & $\{a_s{+}b_s,\ a_\ell{+}b_\ell\}$ & $\{0,0\}$ & $\{f\!\cdot\!x_\ell,\ x_\ell\}$      & $f$ \\
+assign + min & $\min(a,b)$                       & $+\infty$ & $f$                                  & $f$ \\
+mul + sum    & $\{a_s{+}b_s,\ a_\ell{+}b_\ell\}$ & $\{0,0\}$ & $\{x_s\!\cdot\!f,\ x_\ell\}$         & $f{\cdot}g$ \\
+affine + sum & $\{a_s{+}b_s,\ a_\ell{+}b_\ell\}$ & $\{0,0\}$ & $\{x_s{\cdot}f_m{+}f_a{\cdot}x_\ell,\ x_\ell\}$ & $\{f_a{+}f_m{\cdot}g_a,\ f_m{\cdot}g_m\}$ \\
+xor + xor    & $a\oplus b$                       & $0$       & $x\oplus f$                          & $f\oplus g$ \\
 \bottomrule
 \end{tabular}}
-\caption{Parameters of \texttt{Tr} for typical lazy segment tree tasks. \texttt{map}${}=$\texttt{mapping}, \texttt{cmp}${}=$\texttt{composition}. \texttt{id}: $0$ (add/xor), $1$ (mul), $\{0,1\}$ (affine); for assign, use a dummy (the \texttt{has} flag handles it).}
+\caption{Parameters of \texttt{Tr} for typical lazy segment tree tasks. \texttt{map}${}=$\texttt{mapping}, \texttt{cmp}${}=$\texttt{composition}.}
 \label{tab:lazy-tr}
 \end{table}
+\noindent\textbf{Types.}
+\texttt{S} (returned by \texttt{get}): scalar \texttt{int} if \texttt{map} does not use length (\texttt{add+min/max}, \texttt{assign+min}, \texttt{xor+xor}); struct $\{s,\ell\}$ if \texttt{map} scales the tag by length (\texttt{add+sum}, \texttt{assign+sum}, \texttt{mul+sum}, \texttt{affine+sum}).\\
+\texttt{F} (accepted by \texttt{upd}): \texttt{int} for one operation (\texttt{add}, \texttt{assign}, \texttt{mul}, \texttt{xor}); $\{a,m\}$ for affine $x\mapsto x\cdot m+a$.\\
+\texttt{id} (neutral of \texttt{cmp}): $0$ (add/xor), $1$ (mul), $\{0,1\}$ (affine). \texttt{assign} has no neutral tag --- use a dummy; the \texttt{has[]} flag separates ``no tag'' from ``assign''.
+
+\noindent\textbf{\texttt{cmp}$(f,g)$} $=$ ``apply $g$, then $f$''. Order matters only for non-commutative tags (\texttt{affine}); irrelevant for \texttt{add}/\texttt{xor}.
+
+\noindent\textbf{Check:} $\texttt{map}(f,\texttt{op}(a,b))=\texttt{op}(\texttt{map}(f,a),\texttt{map}(f,b))$ and $\texttt{map}(f,\texttt{e})=\texttt{e}$. \texttt{add+gcd} fails this, hence absent.
