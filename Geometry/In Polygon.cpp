@@ -4,7 +4,7 @@ using pt = pair<int, int>;
 
 pt operator-(pt a, pt b) { return {a.x - b.x, a.y - b.y}; }
 int operator*(pt p, pt q) {return p.x * q.y - p.y * q.x; }
-int operator%(pt a, pt b){return a.x*b.x +a.y+b.y;}
+int operator%(pt a, pt b){return a.x*b.x +a.y*b.y;}
 
 bool in_polygon(vector<pt> &a, pt p){
     int n=a.size();
