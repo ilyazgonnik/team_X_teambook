@@ -1,95 +1,81 @@
 struct SuffixArray {
-int n;
-vector<int> sa, lcp, rank;
-SuffixArray(const string& s) {
-    n = s.size();
-    string t = s + char(0);
-    int N = n + 1;
-    vector<int> p(N), c(N), cnt(max(256, N));
+    int n;
+    vector<int> sa, rank, lcp;
+    vector<vector<int>> c;
 
-    for (unsigned char x : t) cnt[x]++;
-    for (int i = 1; i < 256; i++)
-        cnt[i] += cnt[i - 1];
-    for (int i = 0; i < N; i++)
-        p[--cnt[(unsigned char)t[i]]] = i;
-
-    c[p[0]] = 0;
-    int classes = 1;
-    for (int i = 1; i < N; i++) {
-        if (t[p[i]] != t[p[i - 1]]) classes++;
-        c[p[i]] = classes - 1;
-    }
-
-    vector<int> pn(N), cn(N);
-    for (int h = 0; (1LL << h) < N; h++) {
-        int len = 1 << h;
-        for (int i = 0; i < N; i++)
-            pn[i] = (p[i] - len + N) % N;
-
-        fill(cnt.begin(), cnt.begin() + classes, 0);
-        for (int x : pn) cnt[c[x]]++;
-        for (int i = 1; i < classes; i++)
-            cnt[i] += cnt[i - 1];
-        for (int i = N - 1; i >= 0; i--)
-            p[--cnt[c[pn[i]]]] = pn[i];
-
-        cn[p[0]] = 0;
-        int new_classes = 1;
-        for (int i = 1; i < N; i++) {
-            pair<int,int> a = {
-                c[p[i]], c[(p[i] + len) % N]
-            };
-            pair<int,int> b = {
-                c[p[i-1]], c[(p[i-1] + len) % N]
-            };
-            if (a != b) new_classes++;
-            cn[p[i]] = new_classes - 1;
+    SuffixArray(string s): n(s.size()), sa(n + 1),
+                          c(1, vector<int>(n + 1)) {
+        int N = n + 1;
+        iota(sa.begin(), sa.end(), 0);
+        for (int i = 0; i < n; i++) c[0][i] = (unsigned char)s[i] + 1;
+        sort(sa.begin(), sa.end(), [&](int a, int b) {
+            return c[0][a] < c[0][b];
+        });
+        for (int k = 1; k < N; k *= 2) {
+            auto &r = c.back();
+            vector<int> p(N), t(N), cnt(max<int>(N, 257));
+            for (int x : r) cnt[x]++;
+            for (int i = 1; i < (int)cnt.size(); i++)
+                cnt[i] += cnt[i - 1];
+            for (int i = N - 1; i >= 0; i--) {
+                int x = (sa[i] - k + N) % N;
+                p[--cnt[r[x]]] = x;
+            }
+            for (int i = 1; i < N; i++) {
+                int a = p[i - 1], b = p[i];
+                t[b] = t[a] + (r[a] != r[b] ||
+                              r[(a + k) % N] != r[(b + k) % N]);
+            }
+            sa.swap(p); c.push_back(move(t));
         }
-        c.swap(cn);
-        classes = new_classes;
+        sa.erase(sa.begin());
+        rank.resize(n); lcp.resize(n ? n - 1 : 0);
+        for (int i = 0; i < n; i++) rank[sa[i]] = i;
+        for (int i = 0; i + 1 < n; i++)
+            lcp[i] = get_lcp(sa[i], sa[i + 1]);
     }
-
-    sa.assign(p.begin() + 1, p.end());
-    rank.resize(n);
-    for (int i = 0; i < n; i++)
-        rank[sa[i]] = i;
-
-    lcp.assign(max(0, n - 1), 0);
-    int k = 0;
-    for (int i = 0; i < n; i++) {
-        int r = rank[i];
-        if (r == n - 1) {
-            k = 0;
-            continue;
+    int get_lcp(int i, int j) {
+        if (i == j) return n - i;
+        int ans = 0;
+        for (int k = (int)c.size() - 1; k >= 0; k--) {
+            int d = (int)1 << k;
+            if (max(i, j) + d <= n && c[k][i] == c[k][j])
+                ans += d, i += d, j += d;
         }
-        int j = sa[r + 1];
-        while (i + k < n && j + k < n &&
-               s[i + k] == s[j + k]) k++;
-        lcp[r] = k;
-        if (k) k--;
+        return ans;
     }
-}
 };
 
 /*
-Suffix Array - sorted order of all suffixes of a string.
-sa[i]   = starting position of the i-th smallest suffix
-rank[i] = position of suffix s[i..n-1] in sa
-lcp[i]  = LCP of suffixes sa[i] and sa[i+1]
-Uses:
-- Count distinct substrings: n*(n+1)/2 - sum(lcp)
-- Longest repeated substring: max(lcp)
-- Find pattern occurrences: binary search over sa
-- LCP of any two suffixes: RMQ over lcp using rank
-Build: O(n log n), Memory: O(n)
+Suffix array with LCP queries. All positions are 0-based.
+Characters are compared as unsigned bytes.
+
+sa[k]: starting position of the k-th smallest suffix.
+rank[i]: position of suffix s[i..n) in sa.
+lcp[k]: LCP length of suffixes sa[k] and sa[k+1].
+get_lcp(i, j): LCP length of s[i..n) and s[j..n).
+Position n denotes the empty suffix.
+
+c stores equivalence classes for lengths 1, 2, 4, ...
+These classes allow LCP queries without a separate RMQ.
+
+Build: O(n log n). Memory: O(n log n).
+get_lcp: O(log n), or O(1) when i == j.
+
+Distinct substrings: n*(n+1)/2 - sum(lcp).
+Longest repeated substring: max(lcp), or 0 if lcp is empty.
+Pattern search: binary search over sa.
 */
 
-// Example:
-// SuffixArray suf("banana");
-// suf.sa   = {5, 3, 1, 0, 4, 2};
-// suf.lcp  = {1, 3, 0, 0, 2};
-// suf.rank[1] == 2; // suffix "anana" has rank 2
+// string s = "banana";
+// SuffixArray sf(s);
+// sf.sa;                  // {5, 3, 1, 0, 4, 2}
+// sf.rank;                // {3, 2, 5, 1, 4, 0}
+// sf.lcp;                 // {1, 3, 0, 0, 2}
+// sf.get_lcp(1, 3);       // 3
+// s.substr(1, sf.get_lcp(1, 3)); // "ana"
+// sf.get_lcp(2, 2);       // 4
 //
-// long long distinct = 1LL * suf.n * (suf.n + 1) / 2;
-// for (int x : suf.lcp) distinct -= x;
-// distinct == 15; // number of distinct substrings
+// int distinct = sf.n * (sf.n + 1) / 2;
+// for (int x : sf.lcp) distinct -= x;
+// distinct == 15;
